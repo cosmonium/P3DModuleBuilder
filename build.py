@@ -39,6 +39,9 @@ if __name__ == "__main__":
     parser.add_argument(
         '--use-sdk-path', action="store_true",
         help="MacOS: Use the installed SDK path for the linked libraries",)
+    parser.add_argument(
+        '--macosx-arch', type=str, default=None, choices=['arm64', 'x86_64'],
+        help="MacOS: Architecture to build for, defaults to the host architecture",)
     args = parser.parse_args()
 
     config_file = "config.ini"
@@ -59,7 +62,7 @@ if __name__ == "__main__":
     # write_ini_conf(config, config_file)
 
     # Just execute the build script
-    make_output_dir(clean=args.clean)
+    make_output_dir(clean=args.clean, macosx_arch=args.macosx_arch)
     run_cmake(config, args)
     run_cmake_build(config, args)
 

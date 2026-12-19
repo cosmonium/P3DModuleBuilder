@@ -52,7 +52,7 @@ MSVC_VERSIONS = [
     MSVCVersion(1931, "Visual Studio 17 2022", "vc14")
 ]
 
-def get_output_name():
+def get_output_name(macosx_arch=None):
     """ Returns the name of the output dir, depending on the system architecture """
     compiler_suffix = ""
     if is_windows():
@@ -60,7 +60,12 @@ def get_output_name():
 
     version_suffix = "panda" + PandaSystem.get_version_string()
 
-    return PandaSystem.getPlatform().lower() + "_{}_py{}{}{}".format(
+    platform_name = PandaSystem.getPlatform().lower()
+    if macosx_arch is not None:
+        # Each architecture needs its own CMake cache
+        platform_name = "osx_" + ("aarch64" if macosx_arch == "arm64" else macosx_arch)
+
+    return platform_name + "_{}_py{}{}{}".format(
         version_suffix, sys.version_info.major,
         sys.version_info.minor, compiler_suffix)
 
@@ -97,9 +102,9 @@ def get_basepath():
     return join(get_script_dir(), "..")
 
 
-def get_output_dir():
+def get_output_dir(macosx_arch=None):
     """ Returns the output directory where CMake generates the build files into """
-    return realpath(join("build", get_output_name()))
+    return realpath(join("build", get_output_name(macosx_arch)))
 
 
 def get_python_dir():

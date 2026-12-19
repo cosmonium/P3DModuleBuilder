@@ -14,10 +14,10 @@ from .common import is_macos, is_freebsd, is_installed_via_pip
 from .common import get_win_thirdparty_dir, get_target_name, resolve_source_list
 
 
-def make_output_dir(clean=False):
+def make_output_dir(clean=False, macosx_arch=None):
     """ Creates the output directory and sets the CWD into that directory. If
     clean is True, the output dir will be cleaned up. """
-    output_dir = get_output_dir()
+    output_dir = get_output_dir(macosx_arch)
 
     # Cleanup output directory in case clean is specified
     if isdir(output_dir) and clean:
@@ -103,6 +103,8 @@ def run_cmake(config, args):
             macosx_sdk = args.macosx_sdk
         if macosx_sdk is not None:
             cmake_args += ["-DCMAKE_OSX_DEPLOYMENT_TARGET:STRING=%s" % macosx_sdk]
+        if args.macosx_arch is not None:
+            cmake_args += ["-DCMAKE_OSX_ARCHITECTURES:STRING=%s" % args.macosx_arch]
         if args.use_sdk_path:
             cmake_args += ["-DUSE_SDK_PATH:BOOL=TRUE"]
         else:
